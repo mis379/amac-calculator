@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>AMAC Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef3f8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 32px 16px;
+    min-height: 100vh;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(15,66,117,0.12);
+    padding: 28px 26px;
+    width: 100%;
+    max-width: 440px;
+    border-top: 5px solid #0f5fa6;
+  }
+  @media (min-width: 700px) {
+    body { padding: 60px 16px; }
+    .card { max-width: 480px; padding: 34px 32px; }
+  }
+  @media (max-width: 380px) {
+    body { padding: 18px 10px; }
+    .card { padding: 20px 16px; border-radius: 12px; }
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: #0f5fa6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  h1 {
+    font-size: 19px;
+    margin: 0;
+    color: #0f3a63;
+  }
+  p.sub {
+    margin: 0 0 22px;
+    font-size: 13px;
+    color: #6b8caf;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  input[type=number] {
+    flex: 1.4;
+    padding: 12px 14px;
+    font-size: 18px;
+    border: 1.5px solid #cfe0ee;
+    border-radius: 8px;
+    outline: none;
+    transition: border 0.15s;
+    min-width: 0;
+    color: #0f3a63;
+  }
+  input[type=number]:focus { border-color: #0f5fa6; }
+  select {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 15px;
+    border: 1.5px solid #cfe0ee;
+    border-radius: 8px;
+    background: #fff;
+    outline: none;
+    color: #0f3a63;
+  }
+  select:focus { border-color: #0f5fa6; }
+
+  @media (max-width: 380px) {
+    .input-row { gap: 8px; }
+    input[type=number] { font-size: 16px; padding: 10px 12px; }
+    select { font-size: 13px; padding: 10px 6px; }
+    .unit-value { font-size: 17px; }
+    .brand-logo { width: 36px; height: 36px; font-size: 14px; }
+    h1 { font-size: 17px; }
+  }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .result-item {
+    background: #f4f8fc;
+    border: 1px solid #dce9f5;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .result-item.active {
+    background: #e3effa;
+    border-color: #0f5fa6;
+  }
+  .unit-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b8caf;
+  }
+  .unit-value {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f3a63;
+  }
+  .note {
+    margin-top: 18px;
+    font-size: 12px;
+    color: #9fb8cf;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand-row">
+      <div class="brand-logo">AM</div>
+      <div>
+        <h1>AMAC Calculator</h1>
+        <p class="sub" style="margin:2px 0 0;">MM / CM / Inch / Feet — jo bhi daalo, sab mil jayega</p>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="number" id="valInput" placeholder="Value daalein" oninput="calc()" autofocus>
+      <select id="unitSelect" onchange="calc()">
+        <option value="mm">mm</option>
+        <option value="cm">cm</option>
+        <option value="inch">inch</option>
+        <option value="feet">feet</option>
+        <option value="feetinch">feet+inch</option>
+      </select>
+    </div>
+
+    <div id="feetInchExtra" style="display:none; margin:-12px 0 22px;">
+      <div class="input-row" style="margin-bottom:0;">
+        <input type="number" id="feetPart" placeholder="Feet" oninput="calc()">
+        <input type="number" id="inchPart" placeholder="Inch" oninput="calc()">
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="result-item" id="row-mm">
+        <span class="unit-name">Millimeter (mm)</span>
+        <span class="unit-value" id="out-mm">-</span>
+      </div>
+      <div class="result-item" id="row-cm">
+        <span class="unit-name">Centimeter (cm)</span>
+        <span class="unit-value" id="out-cm">-</span>
+      </div>
+      <div class="result-item" id="row-inch">
+        <span class="unit-name">Inch (decimal)</span>
+        <span class="unit-value" id="out-inch">-</span>
+      </div>
+      <div class="result-item" id="row-feet">
+        <span class="unit-name">Feet (decimal)</span>
+        <span class="unit-value" id="out-feet">-</span>
+      </div>
+      <div class="result-item" id="row-feetinch">
+        <span class="unit-name">Feet' Inch"</span>
+        <span class="unit-value" id="out-feetinch">-</span>
+      </div>
+    </div>
+    <p class="note">1 inch = 25.4 mm | Fraction nearest 1/16" tak round</p>
+  </div>
+
+<script>
+const fractionSymbols = {
+  '1/16': '⅟₁₆', '1/8': '⅛', '3/16': '³⁄₁₆', '1/4': '¼', '5/16': '⁵⁄₁₆',
+  '3/8': '⅜', '7/16': '⁷⁄₁₆', '1/2': '½', '9/16': '⁹⁄₁₆', '5/8': '⅝',
+  '11/16': '¹¹⁄₁₆', '3/4': '¾', '13/16': '¹³⁄₁₆', '7/8': '⅞', '15/16': '¹⁵⁄₁₆'
+};
+
+function toFraction16(remainder) {
+  let sixteenths = Math.round(remainder * 16);
+  if (sixteenths === 16) return {whole:1, frac:''};
+  if (sixteenths === 0) return {whole:0, frac:''};
+  let num = sixteenths, den = 16;
+  while (num % 2 === 0) { num /= 2; den /= 2; }
+  const key = num + '/' + den;
+  return {whole:0, frac: fractionSymbols[key] || key};
+}
+
+function mmToFeetInch(mmVal) {
+  const totalInches = mmVal / 25.4;
+  const feet = Math.floor(totalInches / 12);
+  let inchesRemainderExact = totalInches - feet * 12;
+  let inchesWhole = Math.floor(inchesRemainderExact);
+  let fracPart = inchesRemainderExact - inchesWhole;
+  let fr = toFraction16(fracPart);
+  if (fr.whole === 1) inchesWhole += 1;
+  let feetFinal = feet;
+  if (inchesWhole === 12) { feetFinal += 1; inchesWhole = 0; }
+  return `${feetFinal}' ${inchesWhole}${fr.frac}"`;
+}
+
+document.getElementById('unitSelect').addEventListener('change', function() {
+  document.getElementById('feetInchExtra').style.display =
+    this.value === 'feetinch' ? 'block' : 'none';
+  calc();
+});
+
+function clearResults() {
+  ['mm','cm','inch','feet','feetinch'].forEach(u => {
+    document.getElementById('out-'+u).textContent = '-';
+    document.getElementById('row-'+u).classList.remove('active');
+  });
+}
+
+function calc() {
+  const unit = document.getElementById('unitSelect').value;
+  let mmVal;
+
+  if (unit === 'feetinch') {
+    const ft = parseFloat(document.getElementById('feetPart').value) || 0;
+    const inch = parseFloat(document.getElementById('inchPart').value) || 0;
+    if (document.getElementById('feetPart').value === '' && document.getElementById('inchPart').value === '') {
+      clearResults(); return;
+    }
+    mmVal = (ft * 12 + inch) * 25.4;
+  } else {
+    const val = parseFloat(document.getElementById('valInput').value);
+    if (isNaN(val)) { clearResults(); return; }
+    if (unit === 'mm') mmVal = val;
+    else if (unit === 'cm') mmVal = val * 10;
+    else if (unit === 'inch') mmVal = val * 25.4;
+    else if (unit === 'feet') mmVal = val * 304.8;
+  }
+
+  document.getElementById('out-mm').textContent = mmVal.toFixed(2) + ' mm';
+  document.getElementById('out-cm').textContent = (mmVal/10).toFixed(2) + ' cm';
+  document.getElementById('out-inch').textContent = (mmVal/25.4).toFixed(3) + ' in';
+  document.getElementById('out-feet').textContent = (mmVal/304.8).toFixed(3) + ' ft';
+  document.getElementById('out-feetinch').textContent = mmToFeetInch(mmVal);
+
+  ['mm','cm','inch','feet','feetinch'].forEach(u => document.getElementById('row-'+u).classList.remove('active'));
+  document.getElementById('row-'+unit).classList.add('active');
+}
+</script>
+</body>
+</html>
