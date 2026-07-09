@@ -151,9 +151,9 @@
       </div>
     </div>
 
-    <div class="input-row">
+    <div class="input-row" id="mainInputRow">
       <input type="number" id="valInput" placeholder="Enter value" oninput="calc()" autofocus>
-      <select id="unitSelect" onchange="calc()">
+      <select id="unitSelect" onchange="toggleMainFI(); calc()">
         <option value="mm">mm</option>
         <option value="cm">cm</option>
         <option value="inch">inch</option>
@@ -162,10 +162,11 @@
       </select>
     </div>
 
-    <div id="feetInchExtra" style="display:none; margin:-12px 0 22px;">
+    <div id="feetInchExtra" style="display:none; margin-bottom:16px;">
       <div class="input-row" style="margin-bottom:0;">
         <input type="number" id="feetPart" placeholder="Feet" oninput="calc()">
         <input type="number" id="inchPart" placeholder="Inch" oninput="calc()">
+        <input type="number" id="sootPart" placeholder="Soot" step="0.5" oninput="calc()">
       </div>
     </div>
 
@@ -190,7 +191,65 @@
         <span class="unit-name">Feet' Inch"</span>
         <span class="unit-value" id="out-feetinch">-</span>
       </div>
+      <div class="result-item" id="row-feetinchsoot">
+        <span class="unit-name">Feet' Inch" Soot</span>
+        <span class="unit-value" id="out-feetinchsoot">-</span>
+      </div>
+      <div class="result-item" id="row-sqft">
+        <span class="unit-name">Sq.ft (as square)</span>
+        <span class="unit-value" id="out-sqft">-</span>
+      </div>
     </div>
+    <div style="border-top:1px solid #dce9f5; margin:20px 0 16px;"></div>
+
+    <h2 style="font-size:15px; margin:0 0 12px; color:#0f3a63;">Area (Sq.ft) Calculator</h2>
+    <div class="input-row" style="margin-bottom:8px;">
+      <input type="number" id="lengthInput" placeholder="Length" oninput="calcArea()">
+      <select id="lengthUnit" onchange="toggleLengthFI(); calcArea()">
+        <option value="mm">mm</option>
+        <option value="cm">cm</option>
+        <option value="inch">inch</option>
+        <option value="feet" selected>feet</option>
+        <option value="feetinch">feet+inch</option>
+      </select>
+    </div>
+    <div id="lengthFIExtra" style="display:none; margin-bottom:10px;">
+      <div class="input-row" style="margin-bottom:0;">
+        <input type="number" id="lengthFeet" placeholder="Feet" oninput="calcArea()">
+        <input type="number" id="lengthInch" placeholder="Inch" oninput="calcArea()">
+      </div>
+    </div>
+    <div class="input-row" style="margin-bottom:8px;">
+      <input type="number" id="widthInput" placeholder="Width" oninput="calcArea()">
+      <select id="widthUnit" onchange="toggleWidthFI(); calcArea()">
+        <option value="mm">mm</option>
+        <option value="cm">cm</option>
+        <option value="inch">inch</option>
+        <option value="feet" selected>feet</option>
+        <option value="feetinch">feet+inch</option>
+      </select>
+    </div>
+    <div id="widthFIExtra" style="display:none; margin-bottom:16px;">
+      <div class="input-row" style="margin-bottom:0;">
+        <input type="number" id="widthFeet" placeholder="Feet" oninput="calcArea()">
+        <input type="number" id="widthInch" placeholder="Inch" oninput="calcArea()">
+      </div>
+    </div>
+    <div class="results">
+      <div class="result-item">
+        <span class="unit-name">Area (sq.ft)</span>
+        <span class="unit-value" id="area-sqft">-</span>
+      </div>
+      <div class="result-item">
+        <span class="unit-name">Area (sq.m)</span>
+        <span class="unit-value" id="area-sqm">-</span>
+      </div>
+      <div class="result-item">
+        <span class="unit-name">Area (sq.inch)</span>
+        <span class="unit-value" id="area-sqinch">-</span>
+      </div>
+    </div>
+
     <p class="note">1 inch = 25.4 mm | Fraction rounded to nearest 1/16"</p>
   </div>
 
@@ -224,14 +283,30 @@ function mmToFeetInch(mmVal) {
   return `${feetFinal}' ${inchesWhole}${fr.frac}"`;
 }
 
-document.getElementById('unitSelect').addEventListener('change', function() {
-  document.getElementById('feetInchExtra').style.display =
-    this.value === 'feetinch' ? 'block' : 'none';
-  calc();
-});
+function mmToFeetInchSoot(mmVal) {
+  const totalInches = mmVal / 25.4;
+  const feet = Math.floor(totalInches / 12);
+  let inchesRemainderExact = totalInches - feet * 12;
+  let inchesWhole = Math.floor(inchesRemainderExact);
+  let sootExact = (inchesRemainderExact - inchesWhole) * 8;
+  let sootHalves = Math.round(sootExact * 2);
+  let sootWhole = Math.floor(sootHalves / 2);
+  let sootHalf = sootHalves % 2 === 1;
+  if (sootWhole === 8) { sootWhole = 0; inchesWhole += 1; }
+  let feetFinal = feet;
+  if (inchesWhole === 12) { feetFinal += 1; inchesWhole = 0; }
+  const sootLabel = sootHalf ? `${sootWhole}½` : `${sootWhole}`;
+  return `${feetFinal}' ${inchesWhole}" ${sootLabel} soot`;
+}
+
+function toggleMainFI() {
+  const isFI = document.getElementById('unitSelect').value === 'feetinch';
+  document.getElementById('feetInchExtra').style.display = isFI ? 'block' : 'none';
+  document.getElementById('valInput').style.display = isFI ? 'none' : 'block';
+}
 
 function clearResults() {
-  ['mm','cm','inch','feet','feetinch'].forEach(u => {
+  ['mm','cm','inch','feet','feetinch','feetinchsoot','sqft'].forEach(u => {
     document.getElementById('out-'+u).textContent = '-';
     document.getElementById('row-'+u).classList.remove('active');
   });
@@ -244,10 +319,11 @@ function calc() {
   if (unit === 'feetinch') {
     const ft = parseFloat(document.getElementById('feetPart').value) || 0;
     const inch = parseFloat(document.getElementById('inchPart').value) || 0;
-    if (document.getElementById('feetPart').value === '' && document.getElementById('inchPart').value === '') {
+    const soot = parseFloat(document.getElementById('sootPart').value) || 0;
+    if (document.getElementById('feetPart').value === '' && document.getElementById('inchPart').value === '' && document.getElementById('sootPart').value === '') {
       clearResults(); return;
     }
-    mmVal = (ft * 12 + inch) * 25.4;
+    mmVal = (ft * 12 + inch + (soot / 8)) * 25.4;
   } else {
     const val = parseFloat(document.getElementById('valInput').value);
     if (isNaN(val)) { clearResults(); return; }
@@ -257,14 +333,77 @@ function calc() {
     else if (unit === 'feet') mmVal = val * 304.8;
   }
 
+  const feetVal = mmVal / 304.8;
+  const sqFt = feetVal * feetVal;
+
   document.getElementById('out-mm').textContent = mmVal.toFixed(2) + ' mm';
   document.getElementById('out-cm').textContent = (mmVal/10).toFixed(2) + ' cm';
   document.getElementById('out-inch').textContent = (mmVal/25.4).toFixed(3) + ' in';
-  document.getElementById('out-feet').textContent = (mmVal/304.8).toFixed(3) + ' ft';
+  document.getElementById('out-feet').textContent = feetVal.toFixed(3) + ' ft';
   document.getElementById('out-feetinch').textContent = mmToFeetInch(mmVal);
+  document.getElementById('out-feetinchsoot').textContent = mmToFeetInchSoot(mmVal);
+  document.getElementById('out-sqft').textContent = sqFt.toFixed(3) + ' sq.ft';
 
   ['mm','cm','inch','feet','feetinch'].forEach(u => document.getElementById('row-'+u).classList.remove('active'));
   document.getElementById('row-'+unit).classList.add('active');
+}
+function toMM(value, unit) {
+  if (unit === 'mm') return value;
+  if (unit === 'cm') return value * 10;
+  if (unit === 'inch') return value * 25.4;
+  if (unit === 'feet') return value * 304.8;
+  return value;
+}
+
+function toggleLengthFI() {
+  const isFI = document.getElementById('lengthUnit').value === 'feetinch';
+  document.getElementById('lengthFIExtra').style.display = isFI ? 'block' : 'none';
+  document.getElementById('lengthInput').style.display = isFI ? 'none' : 'block';
+}
+
+function toggleWidthFI() {
+  const isFI = document.getElementById('widthUnit').value === 'feetinch';
+  document.getElementById('widthFIExtra').style.display = isFI ? 'block' : 'none';
+  document.getElementById('widthInput').style.display = isFI ? 'none' : 'block';
+}
+
+function getDimensionMM(unit, plainInputId, feetInputId, inchInputId) {
+  if (unit === 'feetinch') {
+    const ft = parseFloat(document.getElementById(feetInputId).value) || 0;
+    const inch = parseFloat(document.getElementById(inchInputId).value) || 0;
+    if (document.getElementById(feetInputId).value === '' && document.getElementById(inchInputId).value === '') {
+      return null;
+    }
+    return (ft * 12 + inch) * 25.4;
+  }
+  const val = parseFloat(document.getElementById(plainInputId).value);
+  if (isNaN(val)) return null;
+  return toMM(val, unit);
+}
+
+function calcArea() {
+  const lengthUnit = document.getElementById('lengthUnit').value;
+  const widthUnit = document.getElementById('widthUnit').value;
+
+  const lengthMM = getDimensionMM(lengthUnit, 'lengthInput', 'lengthFeet', 'lengthInch');
+  const widthMM = getDimensionMM(widthUnit, 'widthInput', 'widthFeet', 'widthInch');
+
+  if (lengthMM === null || widthMM === null) {
+    document.getElementById('area-sqft').textContent = '-';
+    document.getElementById('area-sqm').textContent = '-';
+    document.getElementById('area-sqinch').textContent = '-';
+    return;
+  }
+
+  const areaMM2 = lengthMM * widthMM;
+
+  const areaSqFt = areaMM2 / 92903.04;
+  const areaSqM = areaMM2 / 1000000;
+  const areaSqInch = areaMM2 / 645.16;
+
+  document.getElementById('area-sqft').textContent = areaSqFt.toFixed(3) + ' sq.ft';
+  document.getElementById('area-sqm').textContent = areaSqM.toFixed(3) + ' sq.m';
+  document.getElementById('area-sqinch').textContent = areaSqInch.toFixed(2) + ' sq.in';
 }
 </script>
 </body>
